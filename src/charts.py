@@ -75,3 +75,26 @@ def weekly_lines(lines):
     ax.set_title("Average weekly spend, matched households", pad=28)
     ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(-0.01, 1.0), ncols=2)
     return fig
+
+
+def profit_by_margin(s):
+    """Base-case profit and range at each margin; the chosen margin is drawn darker."""
+    fig, ax = plt.subplots(figsize=(8, 2.9))
+    y = np.arange(len(s))[::-1]
+    for yi, r in zip(y, s.itertuples()):
+        base = r.margin == 0.25
+        color = BLUE if base else "#8fbcf0"
+        ax.plot([r.low, r.high], [yi, yi], color=color, lw=2, solid_capstyle="round")
+        ax.plot(r.profit, yi, "o", color=color, ms=9, mec="white", mew=2)
+        ax.text(r.high + 0.4, yi, f"{money(r.profit)}  ({money(r.low)} to {money(r.high)})", va="center",
+                fontweight="bold" if base else "normal")
+    ax.axvline(0, color=MUTED, lw=1)
+    ax.set_yticks(y, [f"{r.margin:.0%} margin" for r in s.itertuples()])
+    ax.tick_params(axis="y", length=0, labelcolor=INK)
+    ax.spines["left"].set_visible(False)
+    ax.set_ylim(-0.6, len(s) - 0.4)
+    ax.set_xlim(-6, 20)
+    ax.set_xticks([-5, 0, 5, 10], ["-$5", "$0", "$5", "$10"])
+    ax.set_xlabel("Profit per household sent over the 7-week campaign, with 95% range")
+    ax.set_title("At every margin, the campaign could make or lose money", pad=12)
+    return fig

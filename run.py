@@ -1,4 +1,5 @@
 """Rebuild every table, number, chart and notebook: python run.py"""
+import json
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -17,7 +18,10 @@ import build
 import charts
 import checks
 import download
-from estimate import estimate
+import memo
+import profit
+from estimate import estimate, mean_over
+from estimators import pair_did
 
 OUT = ROOT / "results"
 
@@ -45,6 +49,28 @@ def before_checks():
 
 def campaign():
     return estimate(connect(True))
+
+
+def money_side():
+    """Profit scenarios, their inputs, and test sizes, on the same matched pairs."""
+    con = connect(True)
+    f = checks.table(con).query("clean").reset_index(drop=True)
+    left, right, _, _ = checks.match_households(f, f.sent.to_numpy())
+    y = checks.weekly(con, f.household_id)
+    effect = pair_did(mean_over(y, 1, 14), mean_over(y, 15, 21), left, right)
+    used = f.used.to_numpy()[left].astype(float)
+    costs = profit.discounts(con)
+    even = profit.break_even(used.mean(), costs.loc["base", "platform"])
+    sent = f[f.sent]
+    inputs = {
+        "margin": profit.BASE_MARGIN, "send_cost": profit.BASE_SEND, "share_used": used.mean(),
+        "store_discount": costs.loc["base", "store"], "platform_discount": costs.loc["base", "platform"],
+        "break_even": even, "traced_users": int(costs.traced_users.iloc[0]), "users": int(costs.users.iloc[0]),
+        "clean_sent": len(sent), "unmatched": len(sent) - len(left),
+        "matched_spend": sent.spend.loc[left].mean(), "unmatched_spend": sent.spend.drop(left).mean(),
+        "change_sd": profit.change_sd(con),
+    }
+    return profit.scenarios(effect, used, costs), costs, inputs, profit.sizes(inputs["change_sd"], even)
 
 
 def spans_zero(t):
@@ -90,8 +116,9 @@ def main():
     with ProcessPoolExecutor(4) as pool:
         list(pool.map(build_tables, [False, True]))
         jobs = [pool.submit(planted, False), pool.submit(planted, True), pool.submit(before_checks),
-                pool.submit(campaign)]
-        random, targeted, before, (results, pairs, _, lines) = [j.result() for j in jobs]
+                pool.submit(campaign), pool.submit(money_side)]
+        random, targeted, before, (results, pairs, _, lines), (cases, costs, inputs, sizes) = [
+            j.result() for j in jobs]
 
     results.round(4).to_csv(OUT / "results.csv", index=False)
     pairs.round(6).to_csv(OUT / "matched_pairs.csv", index=False)
@@ -99,13 +126,22 @@ def main():
     table = check_table(before, [random, targeted], results)
     table.to_csv(OUT / "checks.csv", index=False)
 
+    cases.round(4).to_csv(OUT / "profit.csv", index=False)
+    costs.round(4).to_csv(OUT / "discount_cost.csv")
+    sizes.round(4).to_csv(OUT / "test_size.csv", index=False)
+    inputs = {k: round(float(v), 4) if isinstance(v, float) else v for k, v in inputs.items()}
+    (OUT / "profit_inputs.json").write_text(json.dumps(inputs, indent=2) + "\n")
+
     row = lambda i: tuple(results.loc[i, ["value", "low", "high"]])
     charts.answer([("Users vs everyone else", *row(0)), ("Sent vs matched twin", *row(1)),
                    ("Fake date (truth is $0)", *before["fake"]["range"])]).savefig(OUT / "answer.png")
     charts.weekly_lines(lines).savefig(OUT / "weekly.png")
     charts.targeting(checks.table(connect(False))).savefig(OUT / "targeting.png")
-    with ProcessPoolExecutor(2) as pool:
-        list(pool.map(notebook, ["01_explore.ipynb", "02_estimate.ipynb"]))
+    base = cases.query("send_cost == 0.5 and view == 'platform' and discount_case == 'base'")
+    charts.profit_by_margin(base).savefig(OUT / "profit.png")
+    memo.write()
+    with ProcessPoolExecutor(3) as pool:
+        list(pool.map(notebook, ["01_explore.ipynb", "02_estimate.ipynb", "03_decision.ipynb"]))
     print(results.round(2).to_string(), table.to_string(), sep="\n\n")
 
 

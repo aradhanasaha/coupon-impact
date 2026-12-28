@@ -1,0 +1,15 @@
+{
+  "margin": 0.25,
+  "send_cost": 0.5,
+  "share_used": 0.1,
+  "store_discount": 0.1658,
+  "platform_discount": 2.0857,
+  "break_even": 0.4049,
+  "traced_users": 98,
+  "users": 158,
+  "clean_sent": 462,
+  "unmatched": 112,
+  "matched_spend": 38.7843,
+  "unmatched_spend": 66.4666,
+  "change_sd": 27.863
+}

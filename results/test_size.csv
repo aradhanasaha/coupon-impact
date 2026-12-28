@@ -1,0 +1,5 @@
+question,gap,households_per_group
+"Any extra spend, if the true effect is $1",1.0,12187
+"A profit, if the true effect is $1",0.5951,34413
+"A profit, if the true effect is $2",1.5951,4790
+"A profit, if the true effect is $3",2.5951,1810

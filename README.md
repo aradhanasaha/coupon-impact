@@ -1,6 +1,6 @@
 # Did a grocery coupon campaign cause extra spending?
 
-**This data cannot settle it.** Households sent the campaign spent $1.92 more a week than similar households that were not (95% range -$1.53 to $5.46). The range includes zero, and the method failed a key check, so this is not a causal estimate. A random test is needed.
+**This data cannot settle it.** Households sent the campaign spent $1.92 more a week than similar households that were not (95% range -$1.53 to $5.46). The range includes zero, and the method failed a key check, so this is not a causal estimate. A random test is needed. The two-page [decision memo](memo.pdf) has the recommendation.
 
 ![Users against everyone else, sent against matched twin, and the fake-date check](results/answer.png)
 
@@ -36,11 +36,22 @@ The last row rests on only 35 coupon users.
 
 The fake-date failure probably reflects how the store chose households. Unsent households were more likely to have already stopped shopping, which makes coupons look better than they are.
 
+## Does it pay?
+
+Not settled. With a 25% margin and $0.50 to reach each household, both assumptions, the estimated profit per household sent is:
+
+| Who pays the discount | Profit | 95% range |
+| --- | --- | --- |
+| Store pays only its own match | $2.85 | -$3.20 to $9.05 |
+| Platform pays all of it | $2.66 | -$3.38 to $8.85 |
+
+All 72 combinations of margin, sending cost, discount cost and payer could be a profit or a loss. Showing a profit from a true effect of $1 a week would take a random test with about 34,400 households in each group.
+
 ## Limits
 
 - 112 of the 462 sent households had no twin. They tend to be the heaviest shoppers, so the result says little about them.
 - The store may have targeted on something this data does not show.
-- Customer groups, other campaigns and profit have not been analysed yet.
+- Customer groups and other campaigns have not been analysed, because the same method would probably carry the same bias.
 
 ## Rebuild it
 

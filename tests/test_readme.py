@@ -27,3 +27,15 @@ def test_readme_reports_every_failed_check():
     checks = pd.read_csv(ROOT / "results" / "checks.csv")
     assert text.count("**Fail**") == (checks.result == "FAIL").sum()
     assert text.count("| Pass |") == (checks.result == "pass").sum()
+
+
+def test_readme_profit_matches_results():
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    s = pd.read_csv(ROOT / "results" / "profit.csv")
+    base = s[(s.margin == 0.25) & (s.send_cost == 0.5) & (s.discount_case == "base")]
+    assert len(base) == 2
+    for row in base.itertuples():
+        assert f"| {dollars(row.profit)} | {dollars(row.low)} to {dollars(row.high)} |" in text, row.view
+    assert f"All {(s.verdict == 'not settled').sum()} combinations" in text
+    size = pd.read_csv(ROOT / "results" / "test_size.csv").households_per_group[1]
+    assert f"about {round(size, -2):,} households" in text
