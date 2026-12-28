@@ -1,0 +1,14 @@
+campaign,group,estimate,outcome,period,value,low,high,n
+8,all,naive,spend,campaign weeks,56.3706,48.3772,64.789,158
+8,all,ITT,spend,campaign weeks,1.9233,-1.5317,5.4645,350
+8,all,LATE,spend,campaign weeks,19.2328,-16.1026,56.2544,35
+8,all,ITT,spend,follow-up,1.7656,-2.5401,6.0766,350
+8,all,ITT,spend,all 13 weeks,1.8505,-1.4957,5.2209,350
+8,all,ITT,covered products,campaign weeks,0.3256,-1.0852,1.7389,350
+8,all,LATE,covered products,campaign weeks,3.2565,-11.7263,17.9753,35
+8,all,ITT,covered products,follow-up,-0.2274,-1.7956,1.3797,350
+8,all,ITT,covered products,all 13 weeks,0.0704,-1.2097,1.3227,350
+8,all,ITT,"spend, capped",campaign weeks,1.4065,-1.7878,4.6249,350
+8,all,ITT,"spend, capped",follow-up,1.6261,-2.2133,5.4924,350
+8,all,ITT,"spend, capped",all 13 weeks,1.5078,-1.5349,4.4738,350
+8,all,"ITT, earlier campaigns excluded only",spend,campaign weeks,0.6476,-2.8136,4.0964,383

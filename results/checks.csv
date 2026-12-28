@@ -1,0 +1,9 @@
+check,result,detail
+Overlap,pass,350 of 462 sent households have a twin
+Balance,pass,worst trait 0.086 standard deviations apart
+Parallel trends,pass,gap changes by -$0.11 (-$0.57 to +$0.35) each week
+Fake campaign date,FAIL,+$5.92 (+$2.02 to +$9.71)
+"Planted effect, random groups",FAIL,"$6.00 planted, $6.16 found (simulation error $0.06, range covered the truth 94% of the time)"
+"Planted effect, realistic targeting",FAIL,"$6.00 planted, $5.32 found (simulation error $0.08, range covered the truth 93% of the time)"
+Outliers,pass,+$1.41 (-$1.79 to +$4.62)
+Clean rule,pass,+$0.65 (-$2.81 to +$4.10)
