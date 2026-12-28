@@ -1,4 +1,5 @@
 """Write memo.pdf. Every number comes from the results files."""
+import contextlib
 import json
 from pathlib import Path
 
@@ -7,7 +8,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
-from reportlab.platypus import Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results"
@@ -38,13 +39,18 @@ def grid(rows, widths):
 
 
 def picture(name, width):
-    img = Image(str(OUT / name))
+    img = Image(f"results/{name}")  # relative, so the PDF is the same on every machine
     img.drawHeight, img.drawWidth = img.imageHeight * width * mm / img.imageWidth, width * mm
     img.hAlign = "LEFT"
     return img
 
 
 def write():
+    with contextlib.chdir(ROOT):
+        _write()
+
+
+def _write():
     r = pd.read_csv(OUT / "results.csv").set_index(["estimate", "outcome", "period"])
     checks = pd.read_csv(OUT / "checks.csv").set_index("check")
     s = pd.read_csv(OUT / "profit.csv")
@@ -88,7 +94,6 @@ def write():
         Spacer(1, 6),
         P(f"We tried {len(s)} combinations of margin, sending cost, discount cost and who pays. "
           "All of them could be a profit or a loss."),
-        PageBreak(),
         P("Who should get the next one?", HEAD),
         P("We cannot say yet. We did not compare customer groups, because smaller groups would be less certain still "
           "and likely share the same bias. The test below can answer this if customer groups are set in advance."),
@@ -111,6 +116,8 @@ def write():
           "is enough only if the true effect is $2 or more."),
         P("Test sizes assume 80% power and a 5% two-sided test. Full method and checks are in the project README.", SMALL),
     ]
-    SimpleDocTemplate(str(ROOT / "memo.pdf"), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=16 * mm,
-                      bottomMargin=14 * mm, title="Should we send the coupon campaign again?",
-                      author="", invariant=1).build(story)
+    doc = SimpleDocTemplate("memo.pdf", pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=16 * mm,
+                            bottomMargin=14 * mm, title="Should we send the coupon campaign again?", author="", invariant=1)
+    doc.build(story)
+    if doc.page != 2:
+        raise SystemExit(f"memo.pdf should be 2 pages, got {doc.page}")
