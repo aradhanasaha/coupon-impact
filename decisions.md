@@ -55,3 +55,15 @@ The PRD's original recipe gives +$3.51 (-$0.17 to $6.91) on the fake date, which
 ## What may be claimed
 
 The fake-date check failed, so **the campaign 8 estimate will not be called causal, whatever it shows**. It is reported beside the $5.92 bias. The bias is not subtracted to make a corrected estimate, because the main match uses 14 weeks rather than 7 and its own bias is unknown.
+
+## Added later: profit assumptions
+
+Written on 28 December 2026, **after** the campaign 8 effect was known. Nothing above this heading was changed.
+
+- **Margin:** 25% in the base case. This is an assumption with no source yet; 10%, 15% and 35% are also shown
+- **Sending cost:** $0.50 per household in the base case, the middle of the PRD's $0, $0.50 and $1
+- **Discount per user:** the average over users whose discounts can be traced (98 of 158), applied to every user. The low case counts untraced users as $0. The high case counts every coupon discount on days a campaign 8 coupon was used
+- **Views:** the store pays only its match; a platform pays the whole discount
+- **Period:** the 7 campaign weeks
+- **Test size:** 80% power, 5% two-sided test, two equal groups, using the spread in spending change across all 1,076 households sent campaign 8
+- **Not done:** customer groups and repeat campaigns, because they would use the method that failed the fake-date check
