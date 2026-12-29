@@ -75,7 +75,7 @@ Written on 29 December 2026, **after** all the results were known. Nothing above
 - **The result stands.** The fake-date check failed under the rule set in advance, at $5.92 a week, and is still reported as a fail
 - **Why it was probably unfair.** It matches on weeks 1 to 7 and tests weeks 8 to 14. The store probably chose households after seeing weeks 8 to 14, so being sent the campaign partly depends on the spending being tested. The check can then fail even if the main recipe is sound, because the main recipe matches on all 14 weeks
 - **The extra check.** It uses only the 1,209 clean households that were not sent campaign 8, so the true effect is $0. In each of 500 runs, 250 of them are drawn as pretend-sent, favouring households that looked likely to be sent on their weeks 1 to 14 traits. The seed is 1
-- **What it found.** The main recipe averages -$0.42 a week. The fake-date recipe averages +$9.45 on the same draws
+- **What it found.** The main recipe averages -$0.42 a week. The fake-date recipe averages +$9.46 on the same draws
 - **No pass or fail.** Trial numbers were seen before this check was written, so any pass rule would have been chosen after seeing the answer. It is labelled "info"
 - **What it does not cover.** It only copies targeting on traits we can see. The store may have used something else
 - **Likely, not confirmed.** That the store used recent shopping is an inference from the data. Nothing in the source says how households were chosen
