@@ -1,10 +1,10 @@
 # Did a grocery coupon campaign cause extra spending?
 
-**This data cannot settle it.** Households sent the campaign spent $1.92 more a week than similar households that were not (95% range -$1.53 to $5.46). The range includes zero, and the method failed a key check, so this is not a causal estimate. A random test is needed. The two-page [decision memo](memo.pdf) has the recommendation.
+**This data cannot settle it.** Households sent the campaign spent $1.92 more a week than similar households that were not (95% range -$1.53 to $5.46). The range includes zero, so there may be no effect at all. One of our checks also failed. That check was probably unfair, but we still do not treat this as proof that the coupons caused anything. A random test is needed. The two-page [decision memo](memo.pdf) has the recommendation.
 
 ![Users against everyone else, sent against matched twin, and the fake-date check](results/answer.png)
 
-Comparing coupon users with everyone else suggests $56.37 a week. That is misleading, because the store sent coupons to customers who already spent more.
+Comparing coupon users with everyone else suggests $56.37 a week. That is misleading, because the store sent coupons to customers who already spent more. The last row of the chart is the failed check, explained under [Checks](#checks).
 
 ## What was compared
 
@@ -33,8 +33,19 @@ The last row rests on only 35 coupon users.
 | Planted $6 effect, realistic targeting | **Fail** | Finds $5.32 |
 | Outliers | Pass | $1.41 with extreme spending capped; the range still includes zero |
 | Clean rule | Pass | $0.65 when only earlier campaigns are excluded; the range still includes zero |
+| No real effect, main recipe | Info | Finds -$0.42 where the truth is $0 |
+| No real effect, fake-date recipe | Info | Finds $9.46 where the truth is $0 |
 
-The fake-date failure probably reflects how the store chose households. Unsent households were more likely to have already stopped shopping, which makes coupons look better than they are.
+**The fake-date check failed, but it was probably unfair.** It matches households on weeks 1 to 7 and tests them on weeks 8 to 14. The store probably chose households after seeing weeks 8 to 14, so it picked some of them for the very spending being tested. The main estimate matches on all 14 weeks, so it does not have this problem.
+
+The two "no real effect" rows look at this directly. They use only households that were never sent the campaign, and pretend that some were. On these, the main recipe finds close to $0, while the fake-date recipe finds a large false effect. They have no pass or fail, because we wrote them after seeing the results.
+
+There are still good reasons for caution:
+
+- This only covers targeting on traits we can see. The store may have used something else.
+- The range still includes zero.
+- Of the $1.92, only $0.33 came from products the coupons covered.
+- That the store used recent shopping is likely, but not confirmed.
 
 ## Does it pay?
 
@@ -51,7 +62,7 @@ All 72 combinations of margin, sending cost, discount cost and payer could be a 
 
 - 112 of the 462 sent households had no twin. They tend to be the heaviest shoppers, so the result says little about them.
 - The store may have targeted on something this data does not show.
-- Customer groups and other campaigns have not been analysed, because the same method would probably carry the same bias.
+- Customer groups and other campaigns have not been analysed, because smaller groups would be even less certain and hidden targeting could affect them too.
 
 ## Rebuild it
 

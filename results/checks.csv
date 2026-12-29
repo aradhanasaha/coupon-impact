@@ -7,3 +7,5 @@ Fake campaign date,FAIL,+$5.92 (+$2.02 to +$9.71)
 "Planted effect, realistic targeting",FAIL,"$6.00 planted, $5.32 found (simulation error $0.08, range covered the truth 93% of the time)"
 Outliers,pass,+$1.41 (-$1.79 to +$4.62)
 Clean rule,pass,+$0.65 (-$2.81 to +$4.10)
+"No real effect, main recipe",info,"-$0.42 found, truth is $0 (simulation error $0.10, 500 runs)"
+"No real effect, fake-date recipe",info,"+$9.46 found, truth is $0 (simulation error $0.09, 500 runs)"

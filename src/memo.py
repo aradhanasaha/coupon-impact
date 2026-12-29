@@ -64,22 +64,27 @@ def _write():
     n = [f"{round(v, -2):,}" for v in size.households_per_group]
     mail = round(size.households_per_group[1] * (0.5 + k["share_used"] * k["platform_discount"]), -3)
 
+    def found(check):
+        return checks.loc[check, "detail"].split(" ")[0].lstrip("+")
+
+    covered = r.loc[("ITT", "covered products", "campaign weeks")]
     P = lambda text, style=BODY: Paragraph(text, style)
     story = [
         P("Should we send the coupon campaign again?", TITLE),
-        P("Decision memo, 28 December 2026. Based on campaign 8, sent by a US grocery store from 8 May to 25 June 2017.", SMALL),
+        P("Decision memo, 29 December 2026. Based on campaign 8, sent by a US grocery store from 8 May to 25 June 2017.", SMALL),
         P(f"<b>Do not send it widely yet. Run a random test first.</b> Our best estimate is a profit of "
           f"{usd(platform.profit)} per household sent, but the plausible range runs from a loss of "
-          f"{usd(-platform.low)} to a profit of {usd(platform.high)}, and the method behind it failed a key check.", LEAD),
+          f"{usd(-platform.low)} to a profit of {usd(platform.high)}. One of our checks also failed, though "
+          "it was probably unfair.", LEAD),
         P("Coupon users were already better customers", HEAD),
         P(f"Households that used a coupon spent {usd(naive.value)} a week more than everyone else. That comparison "
           "misleads, because the store sent coupons to customers who already spent more. We instead paired "
           f"{int(itt.n)} households sent the campaign with similar households that were not, and compared how their "
           f"spending changed. The gap falls to <b>{usd(itt.value)} a week</b>, and it could be zero."),
         picture("answer.png", 160),
-        P("The last row is a check. We pretended the campaign began seven weeks early, when the right answer is zero. "
-          f"The method still found {checks.loc['Fake campaign date', 'detail'].split(' ')[0].lstrip('+')} a week, "
-          "so it can mistake ordinary shopping differences for a coupon effect.", SMALL),
+        P("The last row is a check that failed. We pretended the campaign began seven weeks early, when the right answer "
+          f"is zero, and still found {found('Fake campaign date')} a week. The check was probably unfair: the store likely "
+          "chose households after seeing the weeks it tests. Page 2 explains.", SMALL),
         P("Does it pay?", HEAD),
         P(f"It is not clear. We assume a 25% margin and $0.50 to reach each household. "
           f"About {k['share_used']:.0%} of the matched households used a coupon, each receiving about "
@@ -96,10 +101,17 @@ def _write():
           "All of them could be a profit or a loss."),
         P("Who should get the next one?", HEAD),
         P("We cannot say yet. We did not compare customer groups, because smaller groups would be less certain still "
-          "and likely share the same bias. The test below can answer this if customer groups are set in advance."),
+          "and could be affected by hidden targeting too. The test below can answer this if customer groups are set in advance."),
         P("What could make this wrong", HEAD),
-        P("<b>Targeting.</b> The store seems to have picked recently active shoppers. Some of the unsent households "
-          "were already drifting away, which makes coupons look better than they are."),
+        P("<b>The failed check.</b> It matched households on weeks 1 to 7 and tested them on weeks 8 to 14. The store "
+          "probably chose households after seeing weeks 8 to 14, so some were picked for the very spending being tested. "
+          "We then tried both methods on households that were never sent the campaign, where the true effect is zero. "
+          f"Our main method found {found('No real effect, main recipe')} a week, close to zero. The failed check's method "
+          f"found {found('No real effect, fake-date recipe')}."),
+        P("<b>Hidden targeting.</b> That only covers traits we can see. The store may have used something else to choose "
+          "households, and we have not confirmed how it chose."),
+        P(f"<b>Little of the gain is on coupon products.</b> Of the {usd(itt.value)} a week, only {usd(covered.value)} came "
+          "from products the coupons covered."),
         P(f"<b>Missing best customers.</b> {k['unmatched']} of {k['clean_sent']} households had no good match. They spent "
           f"{usd(k['unmatched_spend'])} a week before the campaign, against {usd(k['matched_spend'])} for those matched, "
           "so this says little about the heaviest shoppers."),

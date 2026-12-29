@@ -38,6 +38,10 @@ def planted(targeted):
     return checks.planted(connect(False), 6.0, targeted)
 
 
+def placebo(recipe):
+    return checks.placebo(connect(True), recipe)
+
+
 def before_checks():
     con = connect(False)
     f = checks.table(con).query("clean").reset_index(drop=True)
@@ -81,7 +85,7 @@ def text(t):
     return f"{charts.money(t[0])} ({charts.money(t[1])} to {charts.money(t[2])})"
 
 
-def check_table(b, plants, results):
+def check_table(b, plants, placebos, results):
     def pick(name, outcome):
         r = results[(results.estimate == name) & (results.outcome == outcome) & (results.period == "campaign weeks")]
         return tuple(r[["value", "low", "high"]].iloc[0])
@@ -102,7 +106,12 @@ def check_table(b, plants, results):
         ("Outliers", spans_zero(capped) == spans_zero(main), text(capped)),
         ("Clean rule", spans_zero(earlier) == spans_zero(main), text(earlier)),
     ]
-    return pd.DataFrame([(n, "pass" if ok else "FAIL", d) for n, ok, d in rows], columns=["check", "result", "detail"])
+    rows = [(n, "pass" if ok else "FAIL", d) for n, ok, d in rows]
+    # No pass rule: trial numbers were seen before this check was written.
+    info = [(f"No real effect, {recipe.replace(' ', '-')} recipe", "info",
+             f"{charts.money(p['mean'])} found, truth is $0 (simulation error ${p['mc_se']:.2f}, {p['runs']} runs)")
+            for recipe, p in placebos.items()]
+    return pd.DataFrame(rows + info, columns=["check", "result", "detail"])
 
 
 def notebook(name):
@@ -117,13 +126,15 @@ def main():
         list(pool.map(build_tables, [False, True]))
         jobs = [pool.submit(planted, False), pool.submit(planted, True), pool.submit(before_checks),
                 pool.submit(campaign), pool.submit(money_side)]
+        placebo_jobs = {recipe: pool.submit(placebo, recipe) for recipe in checks.PLACEBO_RECIPES}
         random, targeted, before, (results, pairs, _, lines), (cases, costs, inputs, sizes) = [
             j.result() for j in jobs]
+        placebos = {recipe: j.result() for recipe, j in placebo_jobs.items()}
 
     results.round(4).to_csv(OUT / "results.csv", index=False)
     pairs.round(6).to_csv(OUT / "matched_pairs.csv", index=False)
     lines.round(4).to_csv(OUT / "weekly.csv")
-    table = check_table(before, [random, targeted], results)
+    table = check_table(before, [random, targeted], placebos, results)
     table.to_csv(OUT / "checks.csv", index=False)
 
     cases.round(4).to_csv(OUT / "profit.csv", index=False)

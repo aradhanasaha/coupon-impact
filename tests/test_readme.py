@@ -17,6 +17,8 @@ def test_readme_matches_results():
                 ("ITT", "covered products", "campaign weeks"), ("LATE", "spend", "campaign weeks")]:
         row = r.loc[key]
         assert f"| {dollars(row.value)} | {dollars(row.low)} to {dollars(row.high)} |" in text, key
+    main, covered = r.loc[("ITT", "spend", "campaign weeks")], r.loc[("ITT", "covered products", "campaign weeks")]
+    assert f"Of the {dollars(main.value)}, only {dollars(covered.value)} came from" in text
     assert dollars(r.loc[("naive", "spend", "campaign weeks")].value) in text
     assert dollars(r.loc[("ITT", "spend, capped", "campaign weeks")].value) in text
     assert dollars(r.loc[("ITT, earlier campaigns excluded only", "spend", "campaign weeks")].value) in text
@@ -27,6 +29,12 @@ def test_readme_reports_every_failed_check():
     checks = pd.read_csv(ROOT / "results" / "checks.csv")
     assert text.count("**Fail**") == (checks.result == "FAIL").sum()
     assert text.count("| Pass |") == (checks.result == "pass").sum()
+    assert text.count("| Info |") == (checks.result == "info").sum()
+    for row in checks[checks.result == "info"].itertuples():
+        found = row.detail.split(" ")[0].lstrip("+")
+        assert f"| {row.check} | Info | Finds {found} where the truth is $0 |" in text, row.check
+    fake = checks.set_index("check").detail["Fake campaign date"].split(" ")[0].lstrip("+")
+    assert f"| Fake campaign date | **Fail** | Finds {fake} a week" in text
 
 
 def test_readme_profit_matches_results():

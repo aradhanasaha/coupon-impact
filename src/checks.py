@@ -69,3 +69,32 @@ def planted(con, amount, targeted, runs=500, n=350, seed=1):
         "planted": amount, "mean": r.est.mean(), "mc_se": r.est.std() / np.sqrt(runs), "sd": r.est.std(),
         "coverage": ((r.low <= amount) & (r.high >= amount)).mean(), "pairs": r.pairs.mean(),
     }
+
+
+# recipe: (weeks to match on, last week of their earlier half, weeks to measure)
+PLACEBO_RECIPES = {"main": ((1, 14), 7, (15, 21)), "fake date": ((1, 7), 3, (8, 14))}
+
+
+def placebo(con, recipe, runs=500, n=250, seed=1):
+    """Run a recipe on clean households never sent campaign 8, so the true effect is $0.
+
+    Pretend-sent households are drawn by their odds of being sent given weeks 1-14, which
+    copies a store that saw all 14 weeks. The same seed gives both recipes the same draws.
+    """
+    (first, last), mid, (start, end) = PLACEBO_RECIPES[recipe]
+    everyone = table(con).query("clean").reset_index(drop=True)
+    p = propensity(everyone[MODEL_TRAITS], everyone.sent)
+    keep = np.flatnonzero(~everyone.sent)
+    odds = (p / (1 - p))[keep]
+    ids = everyone.household_id.loc[keep]
+    f = table(con, first, mid, last).set_index("household_id").loc[ids].reset_index()
+    y = weekly(con, ids)
+    before = y.loc[:, first:last].mean(axis=1).to_numpy()
+    after = y.loc[:, start:end].mean(axis=1).to_numpy()
+    rng, estimates = np.random.default_rng(seed), []
+    for _ in range(runs):
+        fake = np.zeros(len(f), bool)
+        fake[rng.choice(len(f), n, replace=False, p=odds / odds.sum())] = True
+        left, right, _, _ = match_households(f, fake)
+        estimates.append(pair_did(before, after, left, right).mean())
+    return {"mean": np.mean(estimates), "mc_se": np.std(estimates, ddof=1) / np.sqrt(runs), "runs": runs}
